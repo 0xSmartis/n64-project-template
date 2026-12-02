@@ -3,6 +3,7 @@ target = "mips-nintendo64-none.json"
 
 [unstable]
 build-std = ["core", "alloc"]
+json-target-spec = true
 
 [target."mips-nintendo64-none"]
 rustflags = ["-Clto", "-Cembed-bitcode"]

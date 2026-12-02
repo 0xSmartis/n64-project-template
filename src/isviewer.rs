@@ -1,10 +1,10 @@
 use alloc::{fmt, format};
 use alloc::string::{String, ToString};
 use core::fmt::Arguments;
-use core::slice;
+use core::{ptr, slice};
 
-const LENGTH_REG: *mut u32 = 0xB3FF0014u32 as *mut u32;
-const BUF_START: *mut u32 = 0xB3FF0020u32 as *mut u32;
+const LENGTH_REG: usize = 0xB3FF0014;
+const BUF_START: usize = 0xB3FF0020;
 const BUF_SIZE: usize = 0x200;
 
 pub fn write_fmt(args: Arguments) {
@@ -12,7 +12,7 @@ pub fn write_fmt(args: Arguments) {
 }
 
 pub fn dump_range(start_ptr: u32, count: usize, bytes_per_line: usize) {
-    let start_ptr = (start_ptr & 0xFFFFFFFC) as *const u32;
+    let start_ptr = ptr::with_exposed_provenance::<u32>((start_ptr & 0xFFFFFFFC) as usize);
     let data = unsafe { slice::from_raw_parts(start_ptr, count) };
     
     dump(data, bytes_per_line);
@@ -118,10 +118,10 @@ pub fn write_raw<T: AsRef<[u8]>>(data: T) { //TODO add critical section here
 
 #[inline(always)]
 fn push(word_count: usize, word: u32) {
-    unsafe { BUF_START.add(word_count).write_volatile(word); }
+    unsafe { ptr::with_exposed_provenance_mut::<u32>(BUF_START).add(word_count).write_volatile(word); }
 }
 
 #[inline(always)]
 fn flush(byte_count: usize) {
-    unsafe { LENGTH_REG.write_volatile(byte_count as u32); }
+    unsafe { ptr::with_exposed_provenance_mut::<u32>(LENGTH_REG).write_volatile(byte_count as u32); }
 }

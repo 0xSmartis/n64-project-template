@@ -23,6 +23,12 @@ cd n64-project-template
 3. Install a cargo runner: `cargo install nust64`
 4. Run `cargo run --release` to compile and build a ROM.
 
+The nightly toolchain pinned in `rust-toolchain.toml` (with `rust-src`) is installed automatically by rustup on first
+build. This only works if `cargo` is rustup's proxy: if you also have Rust from a package manager (e.g. Homebrew's
+`/opt/homebrew/bin/cargo`), make sure `~/.cargo/bin` comes first in your `PATH`, or `build-std` will fail.
+
+Recent nightlies require `-Zjson-target-spec` for custom `.json` targets; it is already enabled in `.cargo/config.toml`.
+
 This template uses [libdragon's open-source IPL3](https://github.com/DragonMinded/libdragon/tree/unstable/boot) by default.
 You do not need to supply your own.
 

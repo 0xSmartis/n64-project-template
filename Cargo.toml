@@ -1,9 +1,9 @@
 [package]
 name = "n64-project-template"
-version = "0.2.0"
-edition = "2021"
+version = "0.3.0"
+edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-linked_list_allocator = "0.10"
+linked_list_allocator = "0.10.6"
 n64-pac = "0.3"

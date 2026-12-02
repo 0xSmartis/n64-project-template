@@ -1,7 +1,5 @@
-
 #![no_std]
 #![no_main]
-#![feature(alloc_error_handler)]
 #![feature(asm_experimental_arch)]
 
 extern crate alloc;
@@ -9,6 +7,7 @@ extern crate alloc;
 use core::arch::asm;
 use core::ptr;
 use linked_list_allocator::LockedHeap;
+use n64_pac as _; // Remove this line once your code uses the PAC (it silences the unused-dependency warning).
 
 pub mod isviewer;
 
@@ -26,16 +25,12 @@ macro_rules! println {
 #[global_allocator]
 pub static ALLOCATOR: LockedHeap = LockedHeap::empty();
 
-#[cfg(not(test))]
-#[alloc_error_handler]
-fn alloc_error_handler(layout: core::alloc::Layout) -> ! {
-    panic!("allocation error: {:?}", layout)
-}
+// Allocation failures use Rust's default handler, which panics (and so goes to `panic` below).
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C" fn _entrypoint() -> ! {
-    extern "C" {
-        static __bss_end: u32;
+    unsafe extern "C" {
+        safe static __bss_end: u32;
     }
     let bss_end = (&raw const __bss_end).addr();
     
@@ -84,7 +79,6 @@ fn main_loop() -> ! {
 
 #[cfg(not(test))]
 #[panic_handler]
-#[no_mangle]
 fn panic(info: &core::panic::PanicInfo<'_>) -> ! {
     println!("panic: {info}");
     
